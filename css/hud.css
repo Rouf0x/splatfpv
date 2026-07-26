@@ -259,10 +259,12 @@
 }
 
 /* On coarse-pointer devices the draggable touch sticks already occupy the
-   bottom corners — the read-only preview would collide/duplicate them. */
-@media (hover: none) and (pointer: coarse) {
-  .stick-preview { display: none; }
-}
+   bottom corners — the read-only preview would collide/duplicate them.
+   Driven by a JS-computed .touch-ui class rather than the media query
+   directly (see main.js) so WebXR-capable browsers get the same tap-driven
+   UI even when they report a fine pointer (headset laser/gaze cursor)
+   instead of a touchscreen — those have no keyboard either. */
+body.touch-ui .stick-preview { display: none; }
 
 #hud.no-stick-preview .stick-preview { display: none; }
 
@@ -301,30 +303,28 @@
 }
 .touch-action-btn:active { background: rgba(20, 22, 27, 0.9); border-color: var(--panel-border-strong); }
 
-@media (hover: none) and (pointer: coarse) {
-  .hint-desktop { display: none; }
-  .hint-touch { display: inline; }
+body.touch-ui .hint-desktop { display: none; }
+body.touch-ui .hint-touch { display: inline; }
 
-  .touch-launch-btn {
-    display: block;
-    position: relative;
-    margin: 12px auto 0;
-    padding: 14px 30px;
-    border-radius: 999px;
-    background: var(--accent);
-    border: 1px solid var(--accent);
-    color: #1a0f05;
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    cursor: pointer;
-    pointer-events: auto;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .touch-launch-btn:active { background: var(--accent-strong); }
-
-  #hud.flying .touch-flight-actions { display: flex; }
+body.touch-ui .touch-launch-btn {
+  display: block;
+  position: relative;
+  margin: 12px auto 0;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #1a0f05;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
+body.touch-ui .touch-launch-btn:active { background: var(--accent-strong); }
+
+body.touch-ui #hud.flying .touch-flight-actions { display: flex; }

@@ -2,6 +2,7 @@ import { createApp, createDrone, attachCameraControls } from './core/app.js';
 import { createCameras, createFlightState } from './core/cameras.js';
 import { createDroneModel } from './core/drone-model.js';
 import { createSceneManager } from './core/scene.js';
+import { createXrScreen } from './core/xr.js';
 import { settingsStore } from './storage/settings-store.js';
 import { PhysicsEngine, syncDroneEntity } from './physics/physics.js';
 import { InputManager } from './input/input-manager.js';
@@ -24,6 +25,25 @@ const input = new InputManager(settingsStore);
 const flight = new FlightController(state, settingsStore, cameras, drone);
 const hud = new Hud(settingsStore);
 const audio = new AudioEngine();
+const xr = createXrScreen(app, cameras, settingsStore);
+
+// A WebXR-capable browser has no reliable "hover: none; pointer: coarse"
+// signature of its own (a headset's laser/gaze cursor isn't a touchscreen),
+// but it's exactly the case that has no keyboard either — so it needs the
+// same tap-driven launch/reset/camera-cycle buttons a touchscreen gets.
+// input.js's touch *joysticks* aren't part of this: those key off actual
+// touch support and stay off here, since flight input is still
+// gamepad/keyboard-only in VR.
+//
+// Checked every frame rather than once at startup — WebXR support detection
+// (navigator.xr.isSessionSupported) is asynchronous, so xr.isSupported can
+// still read false for a while right after load even on a fully capable
+// headset browser; a one-shot check here would miss it.
+const touchUiQuery = window.matchMedia('(hover: none) and (pointer: coarse)');
+function updateTouchUi() {
+  document.body.classList.toggle('touch-ui', touchUiQuery.matches || xr.isSupported);
+}
+updateTouchUi();
 
 drone.addChild(cameras.fpvCamera);
 drone.addChild(createDroneModel(cameras.droneModelLayer));
@@ -80,6 +100,20 @@ document.getElementById('settingsToggle').addEventListener('click', () => {
   if (hidden) openGameSettings(); else closeGameSettings();
 });
 document.getElementById('closeSettings').addEventListener('click', closeGameSettings);
+
+// --- VR (WebXR "goggles" mode) — only ever available while actually flying
+// in FPV view; see updateVrUi() in the sim loop below for how it's kept in
+// sync with mode/camera-view changes.
+const vrToggleBtn = document.getElementById('vrToggleBtn');
+vrToggleBtn.addEventListener('click', () => {
+  if (xr.active) xr.exit(); else xr.enter();
+});
+function updateVrUi() {
+  const eligible = inGame && flight.mode === 'flying' && flight.camView === 'fpv';
+  if (xr.active && !eligible) xr.exit();
+  vrToggleBtn.classList.toggle('hidden', !(xr.isSupported && eligible));
+  vrToggleBtn.classList.toggle('is-active', xr.active);
+}
 
 // --- Main-menu settings (dedicated full screen) — General / Controls ------
 const menuSettings = createSettingsUI(
@@ -251,6 +285,9 @@ app.on('update', (dt) => {
   if (flight.mode === 'flying') {
     hud.update(state, sticks);
   }
+
+  updateVrUi();
+  updateTouchUi();
 });
 
 flight.updateModeUI(hud);

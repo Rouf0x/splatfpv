@@ -30,6 +30,8 @@
 #muteToggle.is-muted .icon-unmuted { display: none; }
 #muteToggle.is-muted .icon-muted { display: block; }
 
+.vr-toggle-btn.is-active { border-color: var(--accent); color: var(--accent); }
+
 .settings-panel {
   position: fixed;
   top: 60px;

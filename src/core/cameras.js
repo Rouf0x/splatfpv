@@ -42,13 +42,17 @@ export function createCameras(app, settings) {
 
   let active = 'preview';
   let fisheyeEnabled = settings.camera.fisheye !== false;
+  // The action-cam barrel distortion makes sense on a flat monitor view but
+  // not through a headset's own stereo optics — forced off for the duration
+  // of a WebXR session regardless of the fisheye setting.
+  let vrActive = false;
 
   // Only call this while fpvCamera is already enabled — either it was just
   // turned on (setActive), or it's staying on while the setting itself
   // changes (applyFpvSettings). Never call it as part of turning the
   // camera off; see the ordering note in setActive for why.
   function syncFisheyeAttachment() {
-    if (fisheyeEnabled) fpvFx.attach(); else fpvFx.detach();
+    if (fisheyeEnabled && !vrActive) fpvFx.attach(); else fpvFx.detach();
   }
 
   // Post effects on fpvCamera must be added/removed in lockstep with the
@@ -114,6 +118,11 @@ export function createCameras(app, settings) {
     applySkyColor(allCameras, hex);
   }
 
+  function setVrActive(v) {
+    vrActive = v;
+    if (active === 'fpv') syncFisheyeAttachment();
+  }
+
   return {
     previewCamera,
     fpvCamera,
@@ -125,6 +134,7 @@ export function createCameras(app, settings) {
     updateChase,
     resetChase,
     setSky,
+    setVrActive,
   };
 }
 

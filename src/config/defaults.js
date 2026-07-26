@@ -30,6 +30,11 @@ export const DEFAULT_SETTINGS = {
     chaseDist: 2.8,
     chaseHeight: 0.4,
     fisheye: false,
+    // '3d': real stereo, headset drives the FPV camera directly in the 3D
+    // scene. 'static': the flat FPV feed projected onto a screen that's
+    // glued to the headset view (no positional/rotational stabilization of
+    // its own) — like a fixed HUD rather than a window into the world.
+    vrMode: '3d',
   },
   world: {
     // Shows through anywhere the splat itself doesn't cover — camera clear

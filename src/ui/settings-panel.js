@@ -64,6 +64,15 @@ const TAB_CONTENT = {
     ${checkbox('Fisheye lens effect', 'camera', 'fisheye')}
     ${slider('Chase distance', 0.5, 10, 0.1, 'camera', 'chaseDist')}
     ${slider('Chase height ratio', 0.1, 1, 0.05, 'camera', 'chaseHeight')}
+    <h3>VR</h3>
+    <div class="field mapping-row">
+      <span>VR mode</span>
+      <select data-role="vrMode">
+        <option value="3d">3D (stereo, head-look)</option>
+        <option value="static">Static (fixed screen)</option>
+      </select>
+    </div>
+    <p class="key-list" style="margin-top:0">3D: the headset sees the real scene in stereo, head rotation looks around freely. Static: a flat screen glued to the middle of your view, like real FPV goggles — it never moves with your head.</p>
   `,
   controls: `
     <h3>Audio</h3>
@@ -182,6 +191,16 @@ export function createSettingsUI(root, tabs, settingsStore, callbacks = {}) {
       saveNow();
     });
     resyncs.push(() => { throttleModeEl.value = settingsStore.controls.keyboardThrottleMode; });
+  }
+
+  const vrModeEl = body.querySelector('[data-role="vrMode"]');
+  if (vrModeEl) {
+    vrModeEl.value = settingsStore.camera.vrMode;
+    vrModeEl.addEventListener('change', (e) => {
+      settingsStore.camera.vrMode = e.target.value;
+      saveNow();
+    });
+    resyncs.push(() => { vrModeEl.value = settingsStore.camera.vrMode; });
   }
 
   check('gamepad', 'enabled');
